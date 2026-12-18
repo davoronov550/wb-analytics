@@ -63,6 +63,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",  # must follow SecurityMiddleware
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -147,6 +148,7 @@ TIME_ZONE = "UTC"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"  # filled by `collectstatic` at image build
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # --- Django REST Framework (inbound HTTP adapter defaults) ---
@@ -213,6 +215,11 @@ CACHES = {
 # in the app and /api/stats/ is public, so the result is cached. Seconds; 0 disables
 # caching entirely (the default under pytest, so tests exercise the real query).
 STATS_CACHE_TTL = int(os.environ.get("STATS_CACHE_TTL", "0" if _TESTING else "120"))
+
+# --- Static files ---
+# `collectstatic` runs only at image build; without this WhiteNoise would warn about
+# the missing STATIC_ROOT for every test client.
+WHITENOISE_AUTOREFRESH = DEBUG or _TESTING
 
 # --- Wildberries gateway (adapter reads these) ---
 WB_MAX_PAGES = int(os.environ.get("WB_MAX_PAGES", "10"))

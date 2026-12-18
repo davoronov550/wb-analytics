@@ -168,6 +168,13 @@ python manage.py parse_wb "наушники"
 curl -X POST http://localhost:8000/api/parse/ -H "Content-Type: application/json" -d "{\"query\":\"наушники\"}"
 ```
 
+Либо весь бэкенд в контейнерах (API, миграции, worker, beat, PostgreSQL, Redis):
+
+```bash
+cd backend
+docker compose --profile app up -d --build   # http://localhost:8000
+```
+
 ### Фронтенд
 
 ```bash
@@ -281,13 +288,15 @@ cd backend
 cd ../frontend && npm test                          # Vitest + RTL
 ```
 
-- **Офлайн (без инфраструктуры): 149 тестов** — шлюз WB работает против записанной
+- **Офлайн (без инфраструктуры): 163 теста** — шлюз WB работает против записанной
   фикстуры (respx), Celery выполняет задачи синхронно, нотификаторы и очереди
   подменены заглушками.
-- **35 тестов с `@django_db`** (репозиторий, e2e-эндпоинты) требуют живого PostgreSQL:
-  запускайте после `docker compose up -d db && python manage.py migrate`.
-- Итого **184 теста бэкенда, покрытие 94%** (порог в конфиге — 80%) и
-  **37 тестов фронтенда** (Vitest + Testing Library).
+- **55 тестов с `@django_db`** (репозиторий, e2e-эндпоинты) требуют живого PostgreSQL,
+  а два из них — ещё и Redis: запускайте после `docker compose up -d`.
+- Итого **218 тестов бэкенда, покрытие 94%** (порог в конфиге — 80%) и
+  **54 теста фронтенда** (Vitest + Testing Library).
+- Всё это, а также сборку и запуск Docker-образа, проверяет
+  [CI](.github/workflows/ci.yml) на каждый pull request и коммит в `main`.
 
 ## Статус
 
