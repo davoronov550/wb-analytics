@@ -1,0 +1,12 @@
+# Allowlist: nothing enters the build context unless it is named here, so a local
+# .env, virtualenv or database dump cannot end up in an image by accident.
+*
+!pyproject.toml
+!manage.py
+!config
+!src
+
+**/__pycache__
+**/*.py[cod]
+**/*.egg-info
+**/.env*
